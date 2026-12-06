@@ -1,0 +1,37 @@
+name: Build BikeFlipFix (ARM32)
+
+on:
+  push:
+    branches:
+      - main
+      - feature/**
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-arm32:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Fetch AML Plugin SDK
+        run: |
+          git clone --depth 1 https://github.com/AndroidModLoader/aml-psdk.git deps/aml-psdk
+          git clone --depth 1 https://github.com/AndroidModLoader/AndroidModLoader.git deps/AndroidModLoader
+
+      - name: Build ARM32 plugin
+        run: |
+          ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk V=1
+          test -f libs/armeabi-v7a/libBikeFlipFix.so
+
+      - name: Upload ARM32 library
+        uses: actions/upload-artifact@v4
+        with:
+          name: BikeFlipFix-ARM32
+          path: libs/armeabi-v7a/libBikeFlipFix.so
